@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能客服系统</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --surface2: #1c2030;
+    --border: #252a3a;
+    --accent: #4f8ef7;
+    --accent2: #7c5cf6;
+    --green: #34d399;
+    --orange: #f59e0b;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #4a5568;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .sidebar-header {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text2);
+    margin-left: 46px;
+  }
+
+  .kb-stats {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .kb-stats h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .session-info {
+    padding: 16px 20px;
+    flex: 1;
+  }
+
+  .session-info h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  .token-meter {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .token-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  .token-val {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+  }
+
+  .meter-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .status-badge.online {
+    background: rgba(52, 211, 153, 0.1);
+    color: var(--green);
+    border: 1px solid rgba(52, 211, 153, 0.2);
+  }
+
+  .status-badge.escalated {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--orange);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+  }
+
+  .pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .sources-panel {
+    padding: 0 20px 16px;
+  }
+
+  .sources-panel h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .source-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    background: rgba(79, 142, 247, 0.1);
+    border: 1px solid rgba(79, 142, 247, 0.2);
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--accent);
+    margin: 3px 3px 3px 0;
+  }
+
+  .new-session-btn {
+    margin: 0 20px 20px;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .new-session-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(79, 142, 247, 0.05);
+  }
+
+  /* ===== MAIN CHAT ===== */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .chat-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+
+  .chat-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text2);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .model-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    padding: 3px 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  /* ===== MESSAGES ===== */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    scroll-behavior: smooth;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .welcome-msg {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text2);
+  }
+
+  .welcome-msg .wave { font-size: 48px; margin-bottom: 16px; }
+
+  .welcome-msg h2 {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .welcome-msg p { font-size: 14px; line-height: 1.6; }
+
+  .quick-questions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  .quick-btn {
+    padding: 8px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .quick-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(79, 142, 247, 0.05);
+  }
+
+  .message {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.user {
+    flex-direction: row-reverse;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .avatar.agent {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+  }
+
+  .avatar.user-av {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  .bubble {
+    max-width: 70%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .message.agent .bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    color: var(--text);
+  }
+
+  .message.user .bubble {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border-top-right-radius: 4px;
+  }
+
+  .escalation-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--orange);
+  }
+
+  .resolved-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(52, 211, 153, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.2);
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--green);
+  }
+
+  .typing {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+
+  .typing-dots {
+    display: flex;
+    gap: 4px;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    border-top-left-radius: 4px;
+  }
+
+  .typing-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text3);
+    animation: bounce 1.2s infinite;
+  }
+
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); background: var(--accent); }
+  }
+
+  /* ===== INPUT ===== */
+  .input-area {
+    padding: 16px 24px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .input-box {
+    display: flex;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    transition: border-color 0.2s;
+  }
+
+  .input-box:focus-within {
+    border-color: var(--accent);
+  }
+
+  .input-box textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    resize: none;
+    min-height: 24px;
+    max-height: 120px;
+    line-height: 1.6;
+  }
+
+  .input-box textarea::placeholder { color: var(--text3); }
+
+  .send-btn {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.2s, transform 0.1s;
+    align-self: flex-end;
+  }
+
+  .send-btn:hover { opacity: 0.9; transform: scale(1.05); }
+  .send-btn:active { transform: scale(0.95); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .send-btn svg { width: 16px; height: 16px; fill: white; }
+
+  .input-hint {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* ===== MESSAGE TEXT FORMATTING ===== */
+  .bubble p { margin-bottom: 8px; }
+  .bubble p:last-child { margin-bottom: 0; }
+
+  /* Error state */
+  .error-bubble {
+    background: rgba(248, 113, 113, 0.1) !important;
+    border-color: rgba(248, 113, 113, 0.25) !important;
+    color: var(--red) !important;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">🤖</div>
+      <div class="logo-text">智能客服 Agent</div>
+    </div>
+    <div class="logo-sub">RAG + 长链推理驱动</div>
+  </div>
+
+  <div class="kb-stats">
+    <h3>📚 知识库状态</h3>
+    <div class="stat-row">
+      <span class="stat-label">
+        <span class="stat-dot" style="background: var(--accent)"></span>
+        常见问题
+      </span>
+      <span class="stat-value" id="faq-count">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">
+        <span class="stat-dot" style="background: var(--accent2)"></span>
+        政策条款
+      </span>
+      <span class="stat-value" id="contract-count">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">
+        <span class="stat-dot" style="background: var(--green)"></span>
+        历史案例
+      </span>
+      <span class="stat-value" id="case-count">—</span>
+    </div>
+  </div>
+
+  <div class="session-info">
+    <h3>📊 本次会话</h3>
+    <div class="token-meter">
+      <div class="token-label">
+        <span>Token 消耗</span>
+        <span class="token-val" id="token-display">0</span>
+      </div>
+      <div class="meter-bar">
+        <div class="meter-fill" id="token-bar"></div>
+      </div>
+    </div>
+    <div style="margin-bottom: 10px;">
+      <div id="status-display" class="status-badge online">
+        <span class="pulse"></span>
+        Agent 在线
+      </div>
+    </div>
+  </div>
+
+  <div class="sources-panel" id="sources-panel" style="display:none">
+    <h3>🔍 引用来源</h3>
+    <div id="sources-list"></div>
+  </div>
+
+  <button class="new-session-btn" onclick="newSession()">
+    ＋ 新建会话
+  </button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="chat-header">
+    <span class="chat-title">对话窗口 · <span id="msg-count">0</span> 条消息</span>
+    <div class="header-right">
+      <span class="model-tag">claude-sonnet-4</span>
+    </div>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="welcome-msg" id="welcome">
+      <div class="wave">👋</div>
+      <h2>您好！我是智能客服助手</h2>
+      <p>我基于 RAG 技术检索知识库，结合长链推理为您提供准确的解答<br>复杂问题将自动升级转接人工客服</p>
+      <div class="quick-questions">
+        <button class="quick-btn" onclick="quickSend('如何重置密码？')">如何重置密码？</button>
+        <button class="quick-btn" onclick="quickSend('订单可以取消退款吗？')">订单取消退款</button>
+        <button class="quick-btn" onclick="quickSend('支持哪些支付方式？')">支付方式有哪些</button>
+        <button class="quick-btn" onclick="quickSend('商品有质量问题怎么办？')">质量问题处理</button>
+        <button class="quick-btn" onclick="quickSend('会员有什么权益？')">会员权益介绍</button>
+        <button class="quick-btn" onclick="quickSend('如何开具发票？')">如何开具发票</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-box">
+      <textarea
+        id="user-input"
+        placeholder="输入您的问题... (Ctrl+Enter 或点击发送)"
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="input-hint">按 Ctrl+Enter 发送 · 工作时间 9:00-22:00 · 复杂问题自动转人工</div>
+  </div>
+</div>
+
+<script>
+  const API_BASE = 'http://localhost:8765';
+  let conversationHistory = [];
+  let totalTokens = 0;
+  let messageCount = 0;
+
+  // 初始化：加载知识库统计
+  async function loadKBStats() {
+    try {
+      const res = await fetch(`${API_BASE}/api/knowledge`);
+      const data = await res.json();
+      document.getElementById('faq-count').textContent = data.faq_count;
+      document.getElementById('contract-count').textContent = data.contract_count;
+      document.getElementById('case-count').textContent = data.case_count;
+    } catch (e) {
+      document.getElementById('faq-count').textContent = '10';
+      document.getElementById('contract-count').textContent = '3';
+      document.getElementById('case-count').textContent = '2';
+    }
+  }
+
+  loadKBStats();
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function handleKey(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function quickSend(text) {
+    document.getElementById('user-input').value = text;
+    sendMessage();
+  }
+
+  function hideWelcome() {
+    const w = document.getElementById('welcome');
+    if (w) w.remove();
+  }
+
+  function addMessage(role, text, meta = {}) {
+    hideWelcome();
+    const container = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `message ${role}`;
+
+    const isAgent = role === 'agent';
+    const avatar = isAgent ? '🤖' : '👤';
+    const avatarClass = isAgent ? 'agent' : 'user-av';
+
+    let extraHTML = '';
+    if (meta.needs_human) {
+      extraHTML += `<div class="escalation-notice">⚠️ 此问题需要人工处理，正在为您转接专属客服，预计等待 2-5 分钟</div>`;
+    }
+    if (meta.is_resolved) {
+      extraHTML += `<div class="resolved-notice">✅ 问题已解决，感谢您的耐心等候</div>`;
+    }
+
+    div.innerHTML = `
+      <div class="avatar ${avatarClass}">${avatar}</div>
+      <div>
+        <div class="bubble ${meta.error ? 'error-bubble' : ''}">${formatText(text)}</div>
+        ${extraHTML}
+      </div>
+    `;
+
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+    messageCount++;
+    document.getElementById('msg-count').textContent = messageCount;
+  }
+
+  function formatText(text) {
+    return text
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function showTyping() {
+    const container = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'typing';
+    div.id = 'typing-indicator';
+    div.innerHTML = `
+      <div class="avatar agent">🤖</div>
+      <div class="typing-dots"><span></span><span></span><span></span></div>
+    `;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function hideTyping() {
+    const t = document.getElementById('typing-indicator');
+    if (t) t.remove();
+  }
+
+  function updateTokens(tokens) {
+    totalTokens += tokens.total || 0;
+    document.getElementById('token-display').textContent = totalTokens.toLocaleString();
+    const pct = Math.min((totalTokens / 50000) * 100, 100);
+    document.getElementById('token-bar').style.width = pct + '%';
+  }
+
+  function updateSources(sources) {
+    const panel = document.getElementById('sources-panel');
+    const list = document.getElementById('sources-list');
+    if (sources && sources.length > 0) {
+      panel.style.display = 'block';
+      list.innerHTML = sources.map(s => `<span class="source-tag">${s}</span>`).join('');
+    }
+  }
+
+  function updateStatus(needs_human) {
+    const badge = document.getElementById('status-display');
+    if (needs_human) {
+      badge.className = 'status-badge escalated';
+      badge.innerHTML = '<span class="pulse"></span>转接人工中';
+    } else {
+      badge.className = 'status-badge online';
+      badge.innerHTML = '<span class="pulse"></span>Agent 在线';
+    }
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('user-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const btn = document.getElementById('send-btn');
+    btn.disabled = true;
+    input.value = '';
+    input.style.height = 'auto';
+
+    addMessage('user', text);
+
+    conversationHistory.push({ role: 'user', content: text });
+
+    showTyping();
+
+    try {
+      const res = await fetch(`${API_BASE}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: text,
+          history: conversationHistory.slice(-10)
+        })
+      });
+
+      hideTyping();
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+
+      addMessage('agent', data.reply, {
+        needs_human: data.needs_human,
+        is_resolved: data.is_resolved
+      });
+
+      conversationHistory.push({ role: 'assistant', content: data.reply });
+
+      updateTokens(data.tokens || {});
+      updateSources(data.sources);
+      updateStatus(data.needs_human);
+
+    } catch (err) {
+      hideTyping();
+      addMessage('agent', `连接服务失败：${err.message}\n\n请确认后端服务已启动（python server.py）`, { error: true });
+    }
+
+    btn.disabled = false;
+    input.focus();
+  }
+
+  function newSession() {
+    conversationHistory = [];
+    messageCount = 0;
+    totalTokens = 0;
+    document.getElementById('msg-count').textContent = '0';
+    document.getElementById('token-display').textContent = '0';
+    document.getElementById('token-bar').style.width = '0%';
+    document.getElementById('sources-panel').style.display = 'none';
+    document.getElementById('status-display').className = 'status-badge online';
+    document.getElementById('status-display').innerHTML = '<span class="pulse"></span>Agent 在线';
+
+    const container = document.getElementById('messages');
+    container.innerHTML = `
+      <div class="welcome-msg" id="welcome">
+        <div class="wave">👋</div>
+        <h2>您好！我是智能客服助手</h2>
+        <p>我基于 RAG 技术检索知识库，结合长链推理为您提供准确的解答<br>复杂问题将自动升级转接人工客服</p>
+        <div class="quick-questions">
+          <button class="quick-btn" onclick="quickSend('如何重置密码？')">如何重置密码？</button>
+          <button class="quick-btn" onclick="quickSend('订单可以取消退款吗？')">订单取消退款</button>
+          <button class="quick-btn" onclick="quickSend('支持哪些支付方式？')">支付方式有哪些</button>
+          <button class="quick-btn" onclick="quickSend('商品有质量问题怎么办？')">质量问题处理</button>
+          <button class="quick-btn" onclick="quickSend('会员有什么权益？')">会员权益介绍</button>
+          <button class="quick-btn" onclick="quickSend('如何开具发票？')">如何开具发票</button>
+        </div>
+      </div>
+    `;
+  }
+</script>
+</body>
+</html>
